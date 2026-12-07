@@ -1,0 +1,30 @@
+# Personal tasks, runtime data, and deliveries (NEVER commit)
+data/
+交付成品/
+体验示例_婚礼海报/
+models/
+ocr-venv/
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Secrets & environment config
+.env
+.env.*
+*.key
+*.pem
+
+# Logs, temporary & OS artifacts
+*.log
+*.tmp
+*.bak
+*.lnk
+.DS_Store
+Thumbs.db
+desktop.ini

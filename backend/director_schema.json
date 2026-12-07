@@ -1,0 +1,67 @@
+{
+  "type": "object",
+  "properties": {
+    "reply": { "type": "string" },
+    "intent": {
+      "type": "string",
+      "enum": ["clarify", "replicate", "directions", "chatgpt_prompt", "ready_for_psd"]
+    },
+    "task_title": { "type": "string" },
+    "design_type": { "type": "string" },
+    "recommended_width": { "type": "integer" },
+    "recommended_height": { "type": "integer" },
+    "layout_mode": {
+      "type": "string",
+      "enum": ["poster", "long_infographic", "series"]
+    },
+    "headline": { "type": "string" },
+    "subcopy": { "type": "string" },
+    "visual_summary": { "type": "string" },
+    "questions": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "chatgpt_prompt": { "type": "string" },
+    "directions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "style": { "type": "string" },
+          "composition": { "type": "string" },
+          "positioning": { "type": "string" },
+          "palette_desc": { "type": "string" },
+          "typography": { "type": "string" },
+          "palette_hex": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "required": ["name", "style", "composition", "positioning", "palette_desc", "typography", "palette_hex"],
+        "additionalProperties": false
+      }
+    },
+    "quick_actions": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "required": [
+    "reply",
+    "intent",
+    "task_title",
+    "design_type",
+    "recommended_width",
+    "recommended_height",
+    "layout_mode",
+    "headline",
+    "subcopy",
+    "visual_summary",
+    "questions",
+    "chatgpt_prompt",
+    "directions",
+    "quick_actions"
+  ],
+  "additionalProperties": false
+}

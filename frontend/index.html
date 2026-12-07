@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Design Agent 5.0</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230071e3'/%3E%3Cstop offset='1' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M16 7l2.2 6.1L24 15.3l-5.8 2.2L16 24l-2.2-6.5L8 15.3l5.8-2.2z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation: New Task, Search, History Tasks, Quota Telemetry, Settings -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 5.3L19 10.2l-5.1 1.9L12 17.5l-1.9-5.4L5 10.2l5.1-1.9L12 3z" />
+              <path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z" />
+            </svg>
+          </div>
+          <span class="brand-name">Design Agent</span>
+          <span class="brand-ver">5.0</span>
+        </div>
+
+        <button id="btnNewTask" class="btn-new-task" type="button">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>新建任务</span>
+        </button>
+
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.35-4.35" />
+          </svg>
+          <input id="taskSearch" type="search" placeholder="搜索历史任务..." autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="sidebar-section-label">历史任务</div>
+      <div id="taskList" class="task-list"></div>
+
+      <div class="sidebar-bottom">
+        <div id="quotaWidget" class="quota-widget">
+          <div class="quota-head">
+            <span class="quota-title">
+              <span class="quota-dot"></span>
+              <span>Codex 额度</span>
+            </span>
+            <button id="btnRefreshQuota" class="quota-refresh" type="button" title="刷新额度">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <path d="M21 3v6h-6" />
+              </svg>
+            </button>
+          </div>
+          <div id="quotaModelInfo" class="quota-model-info">模型：读取中...</div>
+          <div id="quotaBars" class="quota-bars">
+            <div class="quota-empty">正在读取额度...</div>
+          </div>
+          <div class="quota-note">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6L9 17l-5-5" />
+            </svg>
+            <span>制作 PSD 全程本地运行 · 0 额度消耗</span>
+          </div>
+        </div>
+
+        <button id="btnSettings" class="btn-settings" type="button">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>设置与授权</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- Top Context Header (shown when a task is open) -->
+      <header id="taskHeader" class="task-header hidden">
+        <div class="task-header-left">
+          <input id="taskTitleInput" class="task-title-input" type="text" value="" title="点击重命名任务" />
+          <span id="taskStagePill" class="stage-pill">等待需求输入</span>
+          <label class="confidential-toggle" title="开启后严禁自动上传任何客户素材到云端">
+            <input id="confidentialCheck" type="checkbox" />
+            <span>客户保密</span>
+          </label>
+        </div>
+        <div class="task-header-right">
+          <button id="btnOpenChatGpt" class="btn-tool" type="button" title="在浏览器打开您已登录的 ChatGPT 网页端出图">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              <polyline points="15 3 21 3 21 9" />
+              <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+            <span>打开 ChatGPT</span>
+          </button>
+          <button id="btnOpenCanvas" class="btn-secondary hidden" type="button">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 2 7 12 12 22 7 12 2" />
+              <polyline points="2 17 12 22 22 17" />
+              <polyline points="2 12 12 17 22 12" />
+            </svg>
+            <span>打开画布</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Progress Banner -->
+      <div id="progressBanner" class="progress-banner hidden">
+        <div class="spinner"></div>
+        <span id="progressText">正在处理...</span>
+      </div>
+
+      <!-- Home Welcome Screen -->
+      <section id="homeHero" class="home-hero">
+        <div class="hero-badge">
+          <span class="hero-badge-dot"></span>
+          <span>AI 商业设计导演 · 本地可编辑 PSD 引擎</span>
+        </div>
+        <h1 class="hero-title">今天想制作什么？</h1>
+        <p class="hero-subtitle">输入客户需求，或直接拖入、粘贴聊天截图、产品照片与参考图</p>
+
+        <div class="starter-chips">
+          <button class="chip-btn" type="button" data-prompt="制作餐饮五连图海报，主推「招牌砂锅鸡煲」，需要统一风格并最终输出 5 份独立可编辑 PSD。">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            <span>餐饮五连图</span>
+          </button>
+          <button class="chip-btn" type="button" data-prompt="制作高端中式婚礼迎宾海报（1200×1600），突出新娘新郎照片和烫金字体，保留人物不变形。">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <path d="M21 15l-5-5L5 21" />
+            </svg>
+            <span>婚礼主题海报</span>
+          </button>
+          <button class="chip-btn" type="button" data-prompt="制作电商商品主图（1600×1600），突出实拍产品质感与核心卖点文案，输出可改字 PSD。">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            <span>电商商品主图</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Conversation Stream -->
+      <section id="chatStream" class="chat-stream hidden"></section>
+
+      <!-- Unified Composer -->
+      <footer id="composerWrap" class="composer-wrap home-mode">
+        <div id="composerCard" class="composer-card">
+          <!-- Upload Progress Indicator -->
+          <div id="uploadProgressWrap" class="upload-progress-wrap hidden">
+            <div class="upload-progress-top">
+              <span id="uploadProgressText">正在上传素材...</span>
+              <span id="uploadProgressPct">0%</span>
+            </div>
+            <div class="upload-progress-track">
+              <div id="uploadProgressFill" class="upload-progress-fill"></div>
+            </div>
+          </div>
+
+          <!-- Pending Attachments Strip -->
+          <div id="attachmentStrip" class="attachment-strip hidden"></div>
+
+          <textarea
+            id="composerInput"
+            class="composer-input"
+            rows="2"
+            placeholder="描述设计需求、粘贴客户聊天记录，或直接 Ctrl+V 粘贴截图 / 拖入素材与 ZIP..."
+          ></textarea>
+
+          <div class="composer-toolbar">
+            <div class="composer-tools-left">
+              <input id="fileInput" type="file" multiple class="hidden" accept=".png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,.psd,.ai,.pdf,.doc,.docx,.txt,.md,.zip" />
+              <input id="replaceFileInput" type="file" class="hidden" accept=".png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,.psd,.ai,.pdf,.doc,.docx,.txt,.md,.zip" />
+              <button id="btnAttach" class="btn-tool" type="button" title="上传图片、PSD、PDF、DOCX 或 ZIP 素材包">
+                <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                </svg>
+                <span>上传素材</span>
+              </button>
+              <button id="btnPasteClipboard" class="btn-tool" type="button" title="读取 Windows 剪贴板中的截图、微信图片或复制的文件">
+                <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                </svg>
+                <span>粘贴剪贴板</span>
+              </button>
+              <select id="modelSelect" class="effort-select" title="选择 AI 设计总监模型">
+                <option value="gpt-6.2-astra">GPT-6.2-Astra · 视觉总监旗舰</option>
+              </select>
+              <select id="effortSelect" class="effort-select" title="切换 AI 思考强度（低档省额度、响应快；高档适合复杂策划）">
+                <option value="low">思考：低（省额度）</option>
+                <option value="medium">思考：中（均衡）</option>
+                <option value="high">思考：高（深度）</option>
+              </select>
+            </div>
+            <button id="btnSend" class="btn-primary btn-send" type="button">
+              <span>发送</span>
+              <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="19" x2="12" y2="5" />
+                <polyline points="5 12 12 5 19 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Pro Dark Studio Canvas Drawer -->
+    <section id="canvasDrawer" class="canvas-drawer hidden">
+      <div class="canvas-topbar">
+        <div class="canvas-topbar-left">
+          <button id="btnCloseCanvas" class="btn-secondary" type="button">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            <span>返回对话</span>
+          </button>
+          <span class="canvas-title">设计画布与图层</span>
+          <select id="canvasVersionSelect" class="version-select" title="切换或恢复历史版本"></select>
+          <button id="btnRestoreVersion" class="btn-tool hidden" type="button">恢复此版本</button>
+        </div>
+        <div class="canvas-topbar-right">
+          <div class="zoom-group">
+            <button id="btnZoomOut" class="btn-tool btn-zoom-step" type="button" title="缩小画布">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12" /></svg>
+            </button>
+            <span id="zoomLabel" class="zoom-label">100%</span>
+            <button id="btnZoomIn" class="btn-tool btn-zoom-step" type="button" title="放大画布">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+            </button>
+            <button id="btnZoomFit" class="btn-tool" type="button" title="适配屏幕">适配</button>
+          </div>
+          <button id="btnToggleCompare" class="btn-secondary" type="button">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <line x1="12" y1="2" x2="12" y2="22" />
+            </svg>
+            <span>修改前后对比</span>
+          </button>
+          <button id="btnRebuildPsd" class="btn-primary" type="button">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 2 7 12 12 22 7 12 2" />
+              <polyline points="2 17 12 22 22 17" />
+              <polyline points="2 12 12 17 22 12" />
+            </svg>
+            <span>重新生成 PSD</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="canvas-body">
+        <div id="canvasViewport" class="canvas-viewport">
+          <div id="canvasStage" class="canvas-stage">
+            <img id="canvasBaseImg" class="canvas-img" alt="画布预览" draggable="false" />
+            <div id="canvasOverlayBoxes" class="canvas-overlay-boxes"></div>
+            <!-- Before/After Split Comparison Layer -->
+            <div id="compareLayer" class="compare-layer hidden">
+              <img id="compareOriginalImg" class="canvas-img" alt="确认原稿" draggable="false" />
+              <div id="compareSlider" class="compare-slider"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="layer-panel">
+          <div class="layer-panel-header">图层列表（点击选中 · 可拖动位置）</div>
+          <div id="layerList" class="layer-list"></div>
+        </aside>
+      </div>
+
+      <div id="canvasConfirmBar" class="canvas-confirm-bar hidden">
+        <span id="canvasConfirmText">有未确认的画布调整</span>
+        <div class="canvas-confirm-actions">
+          <button id="btnCancelCanvasEdits" class="btn-secondary" type="button">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+            <span>取消还原</span>
+          </button>
+          <button id="btnConfirmCanvasEdits" class="btn-primary" type="button">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            <span>确认修改</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="canvas-bottom-bar">
+        <input id="canvasNlInput" class="canvas-nl-input" type="text" placeholder="用自然语言修改选中图层，例如：向左移动 40 像素、放大 20%、把文字改为「限时特惠」..." />
+        <button id="btnCanvasNlApply" class="btn-primary" type="button">应用修改</button>
+      </div>
+    </section>
+
+    <!-- Full-Window Drop Overlay -->
+    <div id="dropOverlay" class="drop-overlay hidden">
+      <div class="drop-box">
+        <div class="drop-icon" aria-hidden="true">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+        </div>
+        <div class="drop-title">松开即可导入当前任务</div>
+        <div class="drop-sub">支持多张图片、ChatGPT 设计稿、PDF/DOCX 文档与 ZIP 素材包</div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <h2>软件设置与隐私授权</h2>
+          </div>
+          <button id="btnCloseSettings" class="btn-icon" type="button" title="关闭设置">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-group">
+            <h3>对话大脑与费用安全</h3>
+            <p class="setting-desc">默认优先使用本机已登录的 Codex 订阅看图对话（零额外费用），配合您自己的 ChatGPT 网页端出图；如配置了自有 API 密钥则优先调用 API。</p>
+            <label class="switch-row">
+              <input id="setUseCodex" type="checkbox" />
+              <span>使用本机 Codex 订阅进行看图理解与创意对话（零额外费用）</span>
+            </label>
+            <label class="switch-row">
+              <input id="setCloudEnabled" type="checkbox" />
+              <span>启用已授权的云端 API 辅助（严禁自动处理勾选了“客户保密”的任务）</span>
+            </label>
+            <div class="form-grid">
+              <label>接口地址
+                <input id="setCloudUrl" type="text" placeholder="https://api.openai.com/v1" />
+              </label>
+              <label>模型名称
+                <input id="setCloudModel" type="text" placeholder="gpt-4o" />
+              </label>
+            </div>
+            <label class="full-label">API 密钥（使用 Windows DPAPI 本地加密保存，绝不写入日志或交付包）
+              <input id="setCloudKey" type="password" placeholder="输入新的 API Key（留空保持不变）" />
+            </label>
+            <div id="keyStatusText" class="key-status"></div>
+          </div>
+
+          <div class="setting-group">
+            <h3>本机生产引擎状态</h3>
+            <div id="envStatusGrid" class="env-grid"></div>
+          </div>
+
+          <div class="setting-group">
+            <h3>高级选项</h3>
+            <label class="switch-row">
+              <input id="setShowLogs" type="checkbox" />
+              <span>显示任务技术执行日志（普通创作建议保持关闭）</span>
+            </label>
+            <div id="techLogsBox" class="tech-logs hidden"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="btnSaveSettings" class="btn-primary" type="button">保存设置</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="/canvas.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
